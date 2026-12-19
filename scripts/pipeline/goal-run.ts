@@ -206,7 +206,16 @@ export function goalStages(deps: ResearchDeps): GoalStages {
       return scopeWithoutPerson(text, { meter: metered, search });
     },
     research: (brief) =>
-      researchCourse({ brief, known: async () => null, verdicts: new Map() }, deps),
+      researchCourse(
+        {
+          brief,
+          known: async () => null,
+          verdicts: new Map(),
+          maxRounds: env.RESEARCH_MAX_ROUNDS,
+          onRound: (line) => process.stderr.write(`${line}\n`),
+        },
+        deps,
+      ),
     atomMap: (brief, library) => runAtomMap({ brief, library, sealed: [] }, deps),
     organize: (input) => organizeCourse(input, meter(deps)),
   };

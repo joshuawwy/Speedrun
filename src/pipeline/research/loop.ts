@@ -73,7 +73,11 @@ function creditSources(session: Session, track: Track, links: readonly string[])
   }
 }
 
-async function searchRound(session: Session, tracks: readonly Track[]) {
+async function searchRound(
+  session: Session,
+  tracks: readonly Track[],
+  maxRounds?: number | undefined,
+) {
   const picked = await joinCalls(
     tracks.map(async (track) => {
       const links = await joinCalls(
@@ -92,9 +96,32 @@ async function searchRound(session: Session, tracks: readonly Track[]) {
     creditSources(session, track, links);
     const after = evidenceFor(session, track);
     track.empty = improved(before, after) ? 0 : track.empty + 1;
-    if (meetsBar(after) && track.empty >= 1) track.status = "enough";
-    else if (!meetsBar(after) && track.empty >= 2) track.status = "thin";
+    track.status = trackStatus(meetsBar(after), track.empty, track.rounds, maxRounds);
   }
+}
+
+/**
+ * Whether an objective's search is settled after a round. Upstream rule: "enough" once the evidence bar is met and a
+ * round added nothing; "thin" after two empty rounds below the bar. Our fork adds an optional round cap
+ * (RESEARCH_MAX_ROUNDS) so one lesson's research cannot run for an hour: at the cap the track settles as it stands.
+ */
+export function trackStatus(
+  meets: boolean,
+  empty: number,
+  rounds: number,
+  maxRounds?: number | undefined,
+): ObjectiveStatus | null {
+  if (meets && empty >= 1) return "enough";
+  if (!meets && empty >= 2) return "thin";
+  if (maxRounds !== undefined && rounds >= maxRounds) return meets ? "enough" : "thin";
+  return null;
+}
+
+function researchProgress(round: number, tracks: readonly Track[], session: Session): string {
+  const settled = tracks.filter((track) => track.status !== null).length;
+  let kept = 0;
+  for (const outcome of session.outcomes.values()) if (outcome.kind === "kept") kept += 1;
+  return `research round ${round}: ${settled}/${tracks.length} objectives settled, ${kept} sources kept, ${session.outcomes.size - kept} dropped`;
 }
 
 export async function researchCourse(
@@ -114,11 +141,15 @@ export async function researchCourse(
     rounds: 0,
     status: null,
   }));
+  let round = 0;
   while (tracks.some((track) => track.status === null)) {
     await searchRound(
       session,
       tracks.filter((track) => track.status === null),
+      input.maxRounds,
     );
+    round += 1;
+    input.onRound?.(researchProgress(round, tracks, session));
   }
   const objectivesOf = (link: string) =>
     tracks.filter((track) => track.sources.has(link)).map((track) => track.objective.label);

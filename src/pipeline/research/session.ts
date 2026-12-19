@@ -67,6 +67,10 @@ export type ResearchInput = {
   readonly questions?: readonly Question[];
   readonly verdicts: ReadonlyMap<string, number>;
   readonly search?: WebSearch;
+  /** Our fork: settle every objective after this many search rounds (RESEARCH_MAX_ROUNDS). */
+  readonly maxRounds?: number | undefined;
+  /** Our fork: one progress line after each search round. */
+  readonly onRound?: ((line: string) => void) | undefined;
 } & (
   | { readonly known: (link: string) => Promise<StoredPage | null> }
   | { readonly knownPages: (links: readonly string[]) => Promise<ReadonlyMap<string, StoredPage>> }
