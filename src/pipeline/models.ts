@@ -49,17 +49,16 @@ export type ModelChoiceTable = Readonly<Record<AgentId, ModelChoice>>;
 
 export type ModelFor = (agent: AgentId) => string;
 
-const FABLE = "anthropic/claude-fable-5.2";
 const OPUS = "anthropic/claude-opus-5.5";
 const ASTRA = "openai/gpt-6.2-astra";
 
-export const GRADER_REFERENCE_MODEL = FABLE;
+export const GRADER_REFERENCE_MODEL = OPUS;
 const SET_ON = "2026-12-03";
 
 function writer(
   riskClass: RiskClass,
   batchable: boolean,
-  model: string = FABLE,
+  model: string = OPUS,
   bakeOffId: string | null = null,
 ): ModelChoice {
   return { vendor: "anthropic", model, riskClass, batchable, bakeOffId, changedOn: SET_ON };
@@ -77,34 +76,34 @@ function checker(riskClass: RiskClass, batchable: boolean): ModelChoice {
 }
 
 export const MODEL_CHOICE: ModelChoiceTable = {
-  classifier: writer("cheaperSafe", false, FABLE, "round-one-classifier"),
-  scoper: writer("cheaperSafe", false, FABLE, "round-one-scoper"),
-  outliner: writer("cheaperSafe", false, FABLE, "round-one-outliner"),
+  classifier: writer("cheaperSafe", false, OPUS, "round-one-classifier"),
+  scoper: writer("cheaperSafe", false, OPUS, "round-one-scoper"),
+  outliner: writer("cheaperSafe", false, OPUS, "round-one-outliner"),
   researchPlanner: writer("fewCalls", false),
-  searcher: writer("cheaperSafe", false, FABLE, "round-one-searcher"),
-  sourceGrader: writer("cheaperSafe", true, FABLE, "round-one-sourceGrader"),
+  searcher: writer("cheaperSafe", false, OPUS, "round-one-searcher"),
+  sourceGrader: writer("cheaperSafe", true, OPUS, "round-one-sourceGrader"),
   pageTranscriber: writer("fewCalls", false),
   pageVerifier: checker("ruins", false),
   sealedSetWriter: checker("fewCalls", false),
   topicMapper: writer("ruins", true),
   atomExtractor: writer("ruins", true),
   atomJudge: checker("ruins", true),
-  kitBuilder: writer("cheaperSafe", true, FABLE, "round-one-kitBuilder"),
+  kitBuilder: writer("cheaperSafe", true, OPUS, "round-one-kitBuilder"),
   coverageExaminer: checker("ruins", true),
   organizer: writer("fewCalls", false),
   coherenceReviewer: checker("fewCalls", false),
   scriptWriter: {
-    ...writer("cheaperSafe", false, FABLE, "round-one-scriptWriter"),
-    effort: "high",
+    ...writer("cheaperSafe", false, OPUS, "round-one-scriptWriter"),
+    effort: "medium",
   },
   scriptAccuracyJudge: checker("ruins", false),
-  scriptJudge: writer("cheaperSafe", false, FABLE, "round-one-scriptJudge"),
-  surgicalEditor: writer("cheaperSafe", false, FABLE, "round-one-surgicalEditor"),
+  scriptJudge: writer("cheaperSafe", false, OPUS, "round-one-scriptJudge"),
+  surgicalEditor: writer("cheaperSafe", false, OPUS, "round-one-surgicalEditor"),
   imageChecker: writer("fewCalls", true, OPUS),
-  questionWriter: writer("cheaperSafe", true, FABLE, "round-one-questionWriter"),
+  questionWriter: writer("cheaperSafe", true, OPUS, "round-one-questionWriter"),
   questionSolver: checker("ruins", true),
-  freeResponseGrader: writer("cheaperSafe", false, FABLE, "round-one-freeResponseGrader"),
-  editAgent: writer("cheaperSafe", false, FABLE, "round-one-editAgent"),
+  freeResponseGrader: writer("cheaperSafe", false, OPUS, "round-one-freeResponseGrader"),
+  editAgent: writer("cheaperSafe", false, OPUS, "round-one-editAgent"),
   marketplacePolicyJudge: checker("fewCalls", false),
   correctionChecker: checker("fewCalls", false),
 };
@@ -129,7 +128,7 @@ export const SERVICE_MODELS: ServiceModels = {
   embeddings: { vendor: "openai", model: "openai/text-embedding-3-small" },
   images: { vendor: "openai", model: "openai/gpt-image-2" },
   narrationCheck: { vendor: "openai", model: "openai/whisper-1" },
-  ownerFactCheck: { vendor: "anthropic", model: FABLE },
+  ownerFactCheck: { vendor: "anthropic", model: OPUS },
   search: { vendor: "exa", model: "exa/search" },
   standbyChecker: { vendor: "mistral", model: "mistral/mistral-large-3" },
   standInChecker: { vendor: "anthropic", model: OPUS },

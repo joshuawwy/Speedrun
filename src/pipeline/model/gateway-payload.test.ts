@@ -67,7 +67,7 @@ describe("buildGatewayChatPayload and assertGatewayPayloadRouting", () => {
       {
         label: "same-company model with correct pins but different from the configured choice",
         payload: {
-          model: "anthropic/claude-opus-5.5",
+          model: "anthropic/claude-fable-5.2",
           providerOptions: { gateway: { only: ["anthropic", "bedrock"] } },
         },
       },

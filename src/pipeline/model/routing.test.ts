@@ -178,7 +178,7 @@ describe("routeGatewayRequest two-company rule and vendor guards", () => {
     };
     const routing = routeGatewayRequest(
       makeRequest("scriptAccuracyJudge", {
-        model: "anthropic/claude-fable-5.2",
+        model: "anthropic/claude-opus-5.5",
         writerVendor: "openai",
       }),
       { choice },
