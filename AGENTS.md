@@ -16,6 +16,11 @@ Remote `origin` = joshuawwy/Speedrun, `upstream` = AustinAWay/Speedrun. Pull ups
   the evidence bar, else "thin"), and each round prints `research round N: settled/total objectives, kept, dropped`
   to stderr. Unset = upstream behaviour. Test: `src/pipeline/research/loop.test.ts`.
 
+- **Replay an earlier run's recordings** (`scripts/pipeline/goal-run.ts`, 19 Dec 2026). `RECORDINGS_FROM=<run>/recordings`
+  makes a new run answer from that run's saved model replies, searches, pages and embeddings first, so a run blocked
+  late (e.g. "Reviewing 119 claims exceeds --max-atoms 6") resumes without redoing its research (1,221 calls for one
+  P4 Heat goal). Replies are keyed by request including the model id, so only runs on the same model table replay.
+
 ## Running it
 
 - No pnpm on PATH (Node 26 has no corepack): `npx -y pnpm@12.25.1 run pipeline …`, `npx -y pnpm@12.25.1 check`.

@@ -154,7 +154,10 @@ export function goalDeps(out: string, goal: string, log: Log, prerequisites?: Pr
   const webPath = join(out, "web.recording.json");
   const embeddingsPath = join(out, "embeddings.recording.json");
   const labelPath = join(out, "recording.json");
-  const savedAnswersReal = savedAnswersAreReal(labelPath);
+  // Our fork: RECORDINGS_FROM=<an earlier run's recordings dir> replays its model answers, searches, pages and
+  // embeddings first, so a run that stopped late (e.g. at the atom limit) resumes without repeating its research.
+  const from = env.RECORDINGS_FROM ?? out;
+  const savedAnswersReal = savedAnswersAreReal(join(from, "recording.json"));
   let replayed = 0;
   const onReplay = () => {
     replayed += 1;
@@ -162,14 +165,16 @@ export function goalDeps(out: string, goal: string, log: Log, prerequisites?: Pr
   const settings = modelSettingsFrom(env, claudeHost, undefined);
   const chosen = chooseModelDriver(settings)();
   const capture = captureAnswers(
-    savedFirst(savedModelAnswers(modelPath), liveRunner(chosen), onReplay),
+    savedFirst(savedModelAnswers(join(from, "model.recording.json")), liveRunner(chosen), onReplay),
   );
   const models = atomDeps(
     { ...chosen, runner: capture.runner },
     { alert: (alert) => log(`provider ${alert.kind}: ${alert.key}: ${alert.reason}`) },
   );
-  const embeddings = captureEmbeddings(liveEmbedder(chosen, embeddingsPath, models, onReplay));
-  const savedPages = savedWeb(webPath);
+  const embeddings = captureEmbeddings(
+    liveEmbedder(chosen, join(from, "embeddings.recording.json"), models, onReplay),
+  );
+  const savedPages = savedWeb(join(from, "web.recording.json"));
   const web = captureWeb(
     savedSearchFirst(savedPages, liveSearch(chosen, settings, models), onReplay),
     savedPagesFirst(savedPages, safeFetchReader(safeFetch)),

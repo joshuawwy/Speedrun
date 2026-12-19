@@ -14,6 +14,7 @@ const schema = z.object({
   SUBSCRIPTION_DEV_TIMEOUT_MS: z.coerce.number().int().positive().default(600_000),
   SUBSCRIPTION_DEV_CHECKER_MODEL: optional,
   RESEARCH_MAX_ROUNDS: z.coerce.number().int().positive().optional(),
+  RECORDINGS_FROM: optional,
   SOLUTION_CHECK_CONCURRENCY: z.coerce.number().int().positive().default(1),
   SOLUTION_CHECK_CGROUP: optional,
   CARTESIA_API_KEY: optional,
